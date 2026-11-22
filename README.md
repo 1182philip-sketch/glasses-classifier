@@ -1,7 +1,7 @@
 # 👓 glasses-classifier — 안경 착용 여부 분류
 
 얼굴 사진 한 장을 보고 **안경을 썼는지 안 썼는지** 맞히는 딥러닝 모델과, 그 자리에서 찍은 사진으로 바로 확인하는 **로컬 웹앱**입니다.
-2026 컴퓨터비전응용 팀 프로젝트 · 팀원: [팀원 1], [팀원 2]
+2026 컴퓨터비전응용 팀 프로젝트
 
 | 최종 모델 | 테스트 정확도 |
 |---|---|
@@ -156,17 +156,36 @@ pip install -r app/requirements.txt      # 웹앱까지 쓸 때
 ## 6. 데이터 · 모델 받기
 데이터(약 8GB)와 모델(약 3GB)은 용량 때문에 GitHub 에 올리지 않았습니다.
 
-**데이터**
-1. Kaggle 에서 두 데이터를 내려받습니다.
-   - [Glasses or No Glasses](https://www.kaggle.com/datasets/jeffheaton/glasses-or-no-glasses) → `data/raw/glasses-or-no-glasses/`
-   - [CelebA](https://www.kaggle.com/datasets/jessicali9530/celeba-dataset) → `data/raw/celeba-dataset/`
-2. 또는 Kaggle API: `kaggle datasets download -d jeffheaton/glasses-or-no-glasses -p data/raw/glasses-or-no-glasses --unzip` (CelebA 도 같은 방식)
-3. 잘라 둔 데이터(`data/before`, `data/after`)가 필요하면 아래 실행 순서의 데이터 준비 노트북을 돌리거나, 팀 공유 폴더에서 받습니다: [공유 링크]
+### 데이터는 어디서 왔나
+- 원본은 Kaggle 에서 받았습니다.
+  - [Glasses or No Glasses](https://www.kaggle.com/datasets/jeffheaton/glasses-or-no-glasses) (AI 가 만든 얼굴 5,000장, 라벨 4,500장)
+  - [CelebA](https://www.kaggle.com/datasets/jessicali9530/celeba-dataset) (실제 연예인 사진, `Eyeglasses` 속성)
+- **Glasses or No Glasses 의 라벨에 잘못된 곳이 있어서 직접 고쳤습니다.** 4,500장을 모두 다시 확인해 494장의 라벨을 반대로 고치고, 사람이 봐도 헷갈리는 36장은 뺐습니다.
+  - 고친 내용은 `2차학습/results/kaggle_label_final.csv` 에 사진별로 남겨 두었습니다 (`flip` = 반대로 고침, `drop` = 뺌, `keep` = 그대로).
+  - `2차학습/01_데이터전처리.ipynb` 를 실행하면 원본에 이 수정 내용을 자동으로 반영해 `data/after` 를 만듭니다.
+- CelebA 는 원래 라벨을 그대로 썼습니다.
 
-**모델**
-- 최종 모델: `resnet18-finetune-lr0.001-sgd-224-aug0-all-e10-b32-s123.pth` (시드 7 · 42 도 같은 이름 규칙)
-- 팀 공유 폴더에서 받아 `2차학습/models/` 에 넣습니다: [공유 링크]
-- 모델이 없어도 노트북으로 다시 학습할 수 있습니다 (아래 실행 순서).
+### 무엇을 받으면 되나
+하려는 일에 따라 필요한 것만 받으면 됩니다.
+
+| 하려는 일 | 필요한 것 | 용량 |
+|---|---|---|
+| 웹앱 데모만 실행 | 최종 모델 1개 (`resnet18-finetune-lr0.001-sgd-224-aug0-all-e10-b32-s123.pth`) | 약 45MB |
+| 최종 평가 · 실험 결과 확인 | `data/after` + 최종 모델 3개 (시드 123 · 7 · 42) | 약 360MB |
+| 2차 실험 다시 실행 | `data/after` (+ 원하면 `2차학습/models` 전체) | 약 220MB ~ 1.6GB |
+| 1차부터 전부 재현 | `data/before`, `data/before_bal`, `data/after`, 모델 전체 | 약 3.5GB |
+| 데이터 준비부터 처음부터 | Kaggle 원본 (`data/raw`) | 약 7.9GB |
+
+- **잘라 둔 데이터(`data/after` 등)와 모델**: 공유 폴더에서 받습니다 → [공유 링크]
+- **Kaggle 원본**: 위 링크에서 직접 받거나 Kaggle API 를 씁니다.
+  ```bash
+  kaggle datasets download -d jeffheaton/glasses-or-no-glasses -p data/raw/glasses-or-no-glasses --unzip
+  kaggle datasets download -d jessicali9530/celeba-dataset -p data/raw/celeba-dataset --unzip
+  ```
+- 받은 파일은 아래 위치에 둡니다 (폴더 이름 · 위치를 바꾸면 노트북이 데이터를 찾지 못합니다).
+  - 데이터 → `data/` 아래 (`data/after`, `data/raw/...` 등)
+  - 모델 → `2차학습/models/` (웹앱만 쓸 때는 `app/` 에 넣어도 됨)
+- 모델이 없어도 아래 실행 순서대로 노트북을 돌리면 다시 학습할 수 있습니다.
 
 ## 7. 실행 순서
 각 노트북은 **자기 폴더 안에서** 실행합니다 (`00_공통함수` 는 다른 노트북이 `%run` 으로 불러오므로 직접 실행하지 않습니다).
