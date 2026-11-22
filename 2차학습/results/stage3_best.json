@@ -1,0 +1,19 @@
+{
+  "best_name": "SGD 0.001 / 224 / 증강 X",
+  "config": {
+    "model": "resnet18",
+    "mode": "finetune",
+    "lr": 0.001,
+    "opt": "sgd",
+    "momentum": 0.9,
+    "beta1": 0.9,
+    "img_size": 224,
+    "augment": false,
+    "sources": "all",
+    "train_data": "data",
+    "epochs": 10,
+    "batch_size": 32,
+    "seed": 123
+  },
+  "note": "실험 3-4 시드 반복(123, 7, 42) 결과: 시드 3개 평균 99.29%로 1등(증강 O 99.32%)과 0.03%p 차이(비슷함) → 규칙대로 흔들림이 가장 작은 쪽(0.08%p). 편향 점검 3항목 모두 통과"
+}

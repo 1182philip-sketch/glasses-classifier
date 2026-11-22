@@ -1,0 +1,13 @@
+# macOS
+.DS_Store
+
+# 데이터: 용량이 커서(약 8GB) GitHub에 올리지 않음 → README의 데이터 받는 방법 참고
+data/
+
+# 학습된 모델 가중치: 합계 약 3GB
+*.pth
+models/
+
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/

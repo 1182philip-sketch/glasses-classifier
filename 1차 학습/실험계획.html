@@ -1,0 +1,499 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>안경 분류 실험 계획</title>
+<style>
+:root{
+  --bg:#f7f8fa; --card:#ffffff; --text:#1a202c; --muted:#5a6578; --line:#e2e6ec;
+  --accent:#2b6cb0; --accent-soft:#e6f0fa;
+  --done:#2f855a; --done-soft:#e3f4ea;
+  --doing:#b7791f; --doing-soft:#fdf3dc;
+  --todo:#718096; --todo-soft:#edf0f4;
+  --warn:#c05621; --warn-soft:#fdebdc;
+  --code:#f1f3f6;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#14171c; --card:#1d2129; --text:#e6e9ef; --muted:#9aa4b5; --line:#2e343f;
+    --accent:#63a4e8; --accent-soft:#1d3047;
+    --done:#5cc58c; --done-soft:#173326;
+    --doing:#e3b04b; --doing-soft:#3a2f14;
+    --todo:#9aa4b5; --todo-soft:#272c35;
+    --warn:#f0925a; --warn-soft:#3b2416;
+    --code:#252a33;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#14171c; --card:#1d2129; --text:#e6e9ef; --muted:#9aa4b5; --line:#2e343f;
+  --accent:#63a4e8; --accent-soft:#1d3047;
+  --done:#5cc58c; --done-soft:#173326;
+  --doing:#e3b04b; --doing-soft:#3a2f14;
+  --todo:#9aa4b5; --todo-soft:#272c35;
+  --warn:#f0925a; --warn-soft:#3b2416;
+  --code:#252a33;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  line-height:1.6;font-size:15px}
+.wrap{max-width:1040px;margin:0 auto;padding:32px 16px 64px}
+header h1{margin:0 0 4px;font-size:26px}
+header p{margin:0;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 8px}
+nav a{font-size:13px;color:var(--accent);text-decoration:none;background:var(--accent-soft);padding:4px 10px;border-radius:999px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-top:18px}
+h2{margin:0 0 12px;font-size:19px}
+h3{margin:18px 0 8px;font-size:16px}
+p,li{color:var(--text)}
+.muted{color:var(--muted)}
+code{background:var(--code);padding:1px 6px;border-radius:5px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+pre{background:var(--code);padding:12px 14px;border-radius:8px;overflow-x:auto;font-size:13px;margin:8px 0}
+.table-wrap{overflow-x:auto;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:13px;white-space:nowrap}
+td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.b-done{color:var(--done);background:var(--done-soft)}
+.b-doing{color:var(--doing);background:var(--doing-soft)}
+.b-todo{color:var(--todo);background:var(--todo-soft)}
+.b-now{color:var(--warn);background:var(--warn-soft)}
+.note{border-left:4px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:6px;margin:12px 0;font-size:14px}
+.tip{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:6px;margin:12px 0;font-size:14px}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:6px}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px;position:relative;background:var(--card)}
+.step .no{font-size:12px;color:var(--muted)}
+.step .t{font-weight:700;margin:2px 0 6px}
+.step .d{font-size:13px;color:var(--muted);margin-bottom:8px}
+.step.done{border-color:var(--done)}
+.step.doing{border-color:var(--doing);box-shadow:0 0 0 2px var(--doing-soft)}
+.step.now{border-color:var(--warn);border-style:dashed}
+.parallel{margin-top:10px}
+
+/* matrix */
+.matrix td,.matrix th{text-align:center}
+.matrix th:first-child,.matrix td:first-child{text-align:left}
+.cell-done{color:var(--done);font-weight:700}
+.cell-new{color:var(--doing);font-weight:600}
+
+/* checklist */
+.check{list-style:none;padding:0;margin:0}
+.check li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--line)}
+.check input{margin-top:5px;width:16px;height:16px;accent-color:var(--accent)}
+.check li.checked span{color:var(--muted);text-decoration:line-through}
+.progress{height:8px;background:var(--todo-soft);border-radius:999px;overflow:hidden;margin:6px 0 12px}
+.progress > div{height:100%;background:var(--done);width:0;transition:width .2s}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}}
+.theme-btn{float:right;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:4px 10px;cursor:pointer}
+footer{margin-top:24px;font-size:12px;color:var(--muted);text-align:center}
+
+/* ===== 실험 결과 ===== */
+:root{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--s5:#e87ba4;--s6:#008300;--grid:#e9ecf0;--axis:#8a94a6;--pick:#f3f8fd}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c;--grid:#2a303a;--axis:#7d8799;--pick:#1b2635}}
+:root[data-theme="dark"]{--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--s5:#d55181;--s6:#0ca30c;--grid:#2a303a;--axis:#7d8799;--pick:#1b2635}
+.small{font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.kpi{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi-l{font-size:12px;color:var(--muted)}.kpi-v{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;margin:2px 0}.kpi-s{font-size:12px;color:var(--muted)}
+table.res td,table.res th{padding:7px 9px}
+table.res th{white-space:normal;line-height:1.3}
+table.res tr.pick td{background:var(--pick)}
+td.hi-warn,.hi-warn-txt{color:var(--warn);font-weight:600}
+td.cellbest{background:var(--accent-soft);font-weight:700}
+.cellbest-key{background:var(--accent-soft);padding:0 6px;border-radius:4px;font-weight:700;color:var(--text)}
+#results h3{margin-top:28px;padding-top:14px;border-top:1px solid var(--line)}
+.viz{margin:10px 0 2px;position:relative}
+.viz-legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:4px}
+.viz-legend button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;color:var(--text);padding:2px 0}
+.viz-legend button.off{color:var(--muted);text-decoration:line-through}
+.viz-legend .sw{width:14px;height:3px;border-radius:2px;display:inline-block}
+.viz-legend button.off .sw{opacity:.3}
+.viz-plot{position:relative;width:100%}
+.viz-plot svg{display:block;width:100%;overflow:visible}
+.viz-plot text{font-size:11px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.viz-tip{position:absolute;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 4px 14px rgba(0,0,0,.12);white-space:nowrap;z-index:5;display:none}
+.viz-tip .r{display:flex;align-items:center;gap:6px;justify-content:space-between}
+.viz-tip .r span:last-child{font-variant-numeric:tabular-nums;font-weight:600;margin-left:12px}
+.viz-tip .sw{width:10px;height:3px;border-radius:2px;display:inline-block}
+details.old{margin-top:24px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+details.old summary{cursor:pointer;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <button class="theme-btn" id="themeBtn" type="button">테마 전환</button>
+  <h1>실험 계획 — 안경 착용 vs 미착용 이진분류</h1>
+  <p>최종 수정 2026-11-19 · 노트북 폴더 <code>04_팀플/</code> · 원본 문서 <code>실험계획.md</code></p>
+</header>
+
+<nav>
+  <a href="#flow">한눈에 보기</a><a href="#final-cfg">최종 설정</a><a href="#order">실행 순서</a><a href="#exp">실험 요약</a><a href="#results">전체 결과</a>
+  <a href="#own">직접 촬영 사진</a><a href="#rules">공통 규칙</a><a href="#limits">한계</a><a href="#schedule">일정</a><a href="#todo">체크리스트</a>
+</nav>
+
+<section id="flow">
+  <h2>한눈에 보기</h2>
+  <p class="muted">각 실험의 1등 설정은 <code>results/stage*_best.json</code>에 저장되고, 다음 실험이 그것을 기준으로 불러간다.</p>
+  <div class="flow">
+    <div class="step done"><div class="no">01 · 02</div><div class="t">데이터 · 첫 학습</div><div class="d">Kaggle + CelebA, ResNet18 기준</div><span class="badge b-done">완료</span></div>
+    <div class="step done"><div class="no">03 · 실험 1</div><div class="t">모델 비교</div><div class="d">→ ResNet18 파인튜닝</div><span class="badge b-done">완료</span></div>
+    <div class="step done"><div class="no">04 · 실험 2</div><div class="t">최적화 함수 × lr</div><div class="d">→ Adagrad ≈ Adam</div><span class="badge b-done">완료</span></div>
+    <div class="step done"><div class="no">05 · 실험 3</div><div class="t">세부 조정 3-1 ~ 3-4</div><div class="d">→ Adam β1 0.99 / 224 / 증강 O</div><span class="badge b-done">완료</span></div>
+    <div class="step now"><div class="no">지금</div><div class="t">직접 촬영 사진</div><div class="d">팀원 전원 스마트폰 사진</div><span class="badge b-now">지금 시작</span></div>
+    <div class="step"><div class="no">실험 4</div><div class="t">데이터 비교</div><div class="d">직접 촬영 사진으로 평가 (핵심)</div><span class="badge b-todo">대기</span></div>
+    <div class="step"><div class="no">최종</div><div class="t">최종 평가</div><div class="d">test 한 번만 + Grad-CAM</div><span class="badge b-todo">대기</span></div>
+    <div class="step"><div class="no">이후</div><div class="t">데모 · 발표</div><div class="d">웹앱 · PPT · GitHub</div><span class="badge b-todo">대기</span></div>
+  </div>
+</section>
+
+<section id="final-cfg">
+  <h2>지금까지 정해진 최종 설정 (실험 1~3)</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>항목</th><th>값</th><th>정한 곳</th></tr></thead>
+    <tbody>
+      <tr><td>모델</td><td>ResNet18 (ImageNet 사전학습), 파인튜닝</td><td>실험 1</td></tr>
+      <tr><td>최적화 함수 · 학습률</td><td>Adam, lr 0.001</td><td>실험 2</td></tr>
+      <tr><td>β1 (Adam의 모멘텀 역할)</td><td>0.99</td><td>실험 3-2 → 3-4</td></tr>
+      <tr><td>입력 크기</td><td>224</td><td>실험 3-2 → 3-4</td></tr>
+      <tr><td>데이터 증강</td><td>O (좌우 반전 + 밝기/대비)</td><td>실험 3-2 → 3-4</td></tr>
+      <tr><td>val 정확도</td><td><b>95.88%</b> (시드 3개 평균) · CelebA 98.6% / Kaggle 89.7%</td><td>실험 3-4</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="order">
+  <h2>실행 순서</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>순서</th><th>노트북</th><th>무엇을 실험하나</th><th>결과 파일</th><th>상태</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td><code>01_데이터준비</code></td><td>Kaggle(GAN 얼굴) + CelebA(실제 사진) 정리</td><td><code>data/</code></td><td><span class="badge b-done">완료</span></td></tr>
+      <tr><td>2</td><td><code>02_첫학습_ResNet18</code></td><td>기준 성능 확인</td><td><code>baseline_resnet18.pth</code></td><td><span class="badge b-done">완료</span></td></tr>
+      <tr><td>3</td><td><code>03_실험1_모델비교</code></td><td><b>어떤 모델?</b></td><td><code>stage1_best.json</code></td><td><span class="badge b-done">완료</span></td></tr>
+      <tr><td>4</td><td><code>04_실험2_하이퍼파라미터</code></td><td><b>최적화 함수 × 학습률</b> (5 × 3)</td><td><code>stage2_best.json</code></td><td><span class="badge b-done">완료</span></td></tr>
+      <tr><td>5</td><td><code>05_실험3-1_Adagrad</code></td><td>Adagrad: 입력 크기 → 증강</td><td><code>stage3_1_best.json</code></td><td><span class="badge b-done">완료</span></td></tr>
+      <tr><td>6</td><td><code>05_실험3-2_Adam</code></td><td>Adam: β1 후보 × 입력 크기 × 증강 전체 조합</td><td><code>stage3_2_best.json</code></td><td><span class="badge b-done">완료</span></td></tr>
+      <tr><td>7</td><td><code>05_실험3-3_최종비교</code></td><td>비슷했던 후보 5개 한 번에 비교</td><td>–</td><td><span class="badge b-done">완료</span></td></tr>
+      <tr><td>8</td><td><code>05_실험3-4_시드반복</code></td><td>안정적인 후보 3개 × 시드 3개</td><td><code>stage3_best.json</code></td><td><span class="badge b-done">완료</span> <span class="muted">(5절 저장 셀 실행)</span></td></tr>
+      <tr><td>–</td><td><b>직접 촬영 사진</b></td><td>스마트폰 사진 → 얼굴 잘라 <code>own_val</code>, <code>own_test</code></td><td><code>data/own_*</code></td><td><span class="badge b-now">지금 시작</span></td></tr>
+      <tr><td>9</td><td>실험 4 <span class="muted">(노트북 준비 예정)</span></td><td><b>어떤 데이터로 학습?</b> CelebA만 / Kaggle만 / 둘 다</td><td><code>stage4_best.json</code></td><td><span class="badge b-todo">대기</span></td></tr>
+      <tr><td>10</td><td>최종 평가 <span class="muted">(노트북 준비 예정)</span></td><td>test · 직접 촬영 test로 <b>한 번만</b> 평가</td><td><code>final_model.pth</code></td><td><span class="badge b-todo">대기</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="tip">실험 4 · 최종 평가 노트북은 <code>_참고용_이전버전/</code>의 노트북을 지금 기준(사진, 마지막 3 에폭 평균 등)에 맞게 다듬어 다시 꺼낼 예정.</div>
+</section>
+
+<section id="exp">
+  <h2>실험별 요약</h2>
+  <p class="muted">에폭별 그래프와 모든 학습 결과는 아래 <a href="#results">전체 실험 결과</a>에 있다.</p>
+  <h3>실험 1 — 어떤 모델? <span class="badge b-done">완료</span></h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>모델</th><th>val</th><th>CelebA</th><th>Kaggle</th></tr></thead>
+    <tbody>
+      <tr><td><b>ResNet18 파인튜닝</b></td><td class="num"><b>95.2%</b></td><td class="num">98.6%</td><td class="num">87.7%</td></tr>
+      <tr><td>CNN (처음부터)</td><td class="num">93.5%</td><td class="num">96.1%</td><td class="num">87.7%</td></tr>
+      <tr><td>ResNet18 전이학습</td><td class="num">86.1%</td><td class="num">86.0%</td><td class="num">86.4%</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>실험 2 — 최적화 함수 × 학습률 <span class="badge b-done">완료</span></h3>
+  <ul>
+    <li>lr을 SGD로만 먼저 고르면 SGD에 유리 → <b>함수마다 lr 3개를 모두 해 보고 각자의 최고 성적끼리 비교</b></li>
+    <li>함수마다 최적 lr이 달랐다: Adagrad 0.01 · Adam/AdamW/SGD 0.001 · RMSprop 0.0001</li>
+    <li><b>Adagrad (lr 0.01) 95.74% ≈ Adam (lr 0.001) 95.70%</b> → 둘 다 실험 3으로. RMSprop은 모든 lr에서 불안정</li>
+  </ul>
+
+  <h3>실험 3 — 세부 조정 <span class="badge b-done">완료</span></h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>단계</th><th>내용</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td>3-1 Adagrad</td><td>입력 크기 → 증강</td><td>112 · 증강 O (224는 크게 흔들림, 증강 X는 12%p 하락)</td></tr>
+      <tr><td>3-2 Adam</td><td>β1 후보(0.9, 0.99) × 입력 크기 × 증강</td><td>상위 4개가 0.5%p 이내. β1의 영향이 입력 크기에 따라 달랐음</td></tr>
+      <tr><td>3-3</td><td>비슷했던 후보 5개 비교</td><td>정확도는 모두 비슷, Adagrad·Adam 112는 흔들림이 큼</td></tr>
+      <tr><td>3-4</td><td>안정적인 후보 3개 × 시드 3개</td><td><b>β1 0.99 / 224 / 증강 O: 95.88%</b>, 흔들림 0.37%p, 시드 간 편차 0.10%p</td></tr>
+    </tbody>
+  </table></div>
+  <p class="muted">시드마다 1등이 달랐다 → 0.5%p 이내 차이는 운에 좌우됨. 시드 반복으로 최종 결정.</p>
+
+  <h3>실험 4 — 어떤 데이터로 학습할까? <span class="badge b-todo">대기</span> <span class="badge b-now">프로젝트 핵심</span></h3>
+  <ul>
+    <li>질문: <b>공개 데이터로 학습한 모델이 우리가 직접 찍은 사진에서도 잘 되나?</b></li>
+    <li>후보: CelebA만 / Kaggle만 / CelebA+Kaggle (지금 비율) → <b>직접 촬영 검증 사진(<code>own_val</code>)</b> 정확도로 비교</li>
+    <li>현재 학습 데이터 비율 CelebA 62.5% : Kaggle 37.5% — 그대로 유지, 비율 영향은 실험 4에서 확인</li>
+  </ul>
+
+  <h3>최종 평가 <span class="badge b-todo">대기</span></h3>
+  <ul>
+    <li><b>test</b>와 <b>직접 촬영 test(<code>own_test</code>)</b>로 <b>한 번만</b> 평가 · 틀린 사진 보기 · Grad-CAM</li>
+    <li><b>이 결과를 보고 설정을 다시 바꾸면 안 된다</b></li>
+  </ul>
+</section>
+
+<!-- RESULTS:START (자동 생성) -->
+<section id="results">
+<h2>전체 실험 결과 <span class="muted small" style="font-weight:400">· 실험 1 ~ 3-4, 학습 34회</span></h2>
+<p class="muted">출처: <code>results/all_experiments.csv</code> + <code>results/history/*.npy</code> (에폭별 기록). 모두 val 1,449장(CelebA 1,000 · Kaggle 449) 기준, 에폭 10 · 배치 32.</p>
+<div class="note"><b>아래 숫자는 모두 val 결과다.</b> test는 아직 평가하지 않았고, 최종 평가 때 <b>한 번만</b> 쓴다.</div>
+<div class="kpis">
+  <div class="kpi"><div class="kpi-l">최종 val 정확도 (시드 3개 평균)</div><div class="kpi-v">95.88%</div><div class="kpi-s">Adam β1 0.99 · 224 · 증강 O</div></div>
+  <div class="kpi"><div class="kpi-l">기준선 대비</div><div class="kpi-v">+0.64%p</div><div class="kpi-s">ResNet18 파인튜닝 SGD 95.24%</div></div>
+  <div class="kpi"><div class="kpi-l">흔들림 (에폭 SD)</div><div class="kpi-v">0.37%p</div><div class="kpi-s">시드 간 편차 0.10%p</div></div>
+  <div class="kpi"><div class="kpi-l">출처별</div><div class="kpi-v">98.6% / 89.7%</div><div class="kpi-s">CelebA / Kaggle</div></div>
+</div>
+<div class="tip"><b>표 읽는 법</b> · <b>정확도</b> = 마지막 3 에폭 val 정확도 평균(순위 기준) · <b>흔들림</b> = 2~10 에폭 val 정확도 표준편차, <span class="hi-warn-txt">2%p 이상은 주황</span> · <b>마지막 에폭</b>만 보면 흔들리는 설정이 좋아 보일 수 있다 (예: 3-1 입력 224는 마지막 에폭 95.72%지만 마지막 3 에폭 평균은 79.50%).</div>
+
+<h3>실험 1 — 어떤 모델?</h3><p class="muted small">SGD · lr 0.001 · 입력 112 · 증강 O · 시드 123</p>
+<div class="table-wrap"><table class="res"><thead><tr><th>설정</th><th>정확도<br><span class="muted">마지막 3에폭</span></th><th>흔들림<br><span class="muted">2~10에폭 SD</span></th><th>마지막 에폭</th><th>최고 (에폭)</th><th>CelebA</th><th>Kaggle</th><th>F1 (안경)</th><th>시간</th><th>학습 파라미터</th></tr></thead><tbody><tr class="pick"><td><b>ResNet18 파인튜닝</b> <span class="badge b-done">선택</span></td><td class="num"><b>95.24%</b></td><td class="num">0.22%p</td><td class="num">95.24%</td><td class="num">95.93% (4)</td><td class="num">98.6%</td><td class="num">87.8%</td><td class="num">95.6%</td><td class="num">3.4분</td><td class="num">11,177,538</td></tr><tr><td>CNN (처음부터)</td><td class="num">92.64%</td><td class="num hi-warn">6.44%p</td><td class="num">93.51%</td><td class="num">94.27% (6)</td><td class="num">96.1%</td><td class="num">87.8%</td><td class="num">93.7%</td><td class="num">3.7분</td><td class="num">600,354</td></tr><tr><td>ResNet18 전이학습</td><td class="num">85.88%</td><td class="num hi-warn">2.03%p</td><td class="num">86.13%</td><td class="num">86.54% (7)</td><td class="num">86.0%</td><td class="num">86.4%</td><td class="num">86.8%</td><td class="num">2.0분</td><td class="num">1,026</td></tr></tbody></table></div>
+<div class="viz"><div class="viz-legend" id="c1-lg"></div><div class="viz-plot" id="c1"></div></div><p class="muted small">에폭별 val 정확도. CNN(처음부터)은 초반 흔들림이 크고, 전이학습(마지막 층만 학습)은 86% 근처에서 멈춘다.</p>
+<h3>실험 2 — 최적화 함수 × 학습률 (5 × 3 = 15회)</h3><p class="muted small">ResNet18 파인튜닝 · 입력 112 · 증강 O · 시드 123 · 칸 = 정확도(마지막 3에폭) / 흔들림</p>
+<div class="table-wrap"><table class="res"><thead><tr><th>최적화 함수</th><th>lr 0.01</th><th>lr 0.001</th><th>lr 0.0001</th><th>최적 lr</th></tr></thead><tbody><tr><td><b>SGD</b></td><td class="num">91.07%<br><span class="hi-warn-txt small">±13.13</span></td><td class="num cellbest"><b>95.24%</b><br><span class="muted small">±0.22</span></td><td class="num">94.13%<br><span class="muted small">±1.15</span></td><td class="num">0.001</td></tr><tr><td><b>Adam</b></td><td class="num">92.18%<br><span class="hi-warn-txt small">±16.73</span></td><td class="num cellbest"><b>95.70%</b><br><span class="hi-warn-txt small">±2.69</span></td><td class="num">95.33%<br><span class="muted small">±0.41</span></td><td class="num">0.001</td></tr><tr><td><b>AdamW</b></td><td class="num">92.52%<br><span class="muted small">±1.26</span></td><td class="num cellbest"><b>95.42%</b><br><span class="hi-warn-txt small">±2.78</span></td><td class="num">95.38%<br><span class="muted small">±0.43</span></td><td class="num">0.001</td></tr><tr><td><b>RMSprop</b></td><td class="num">70.19%<br><span class="hi-warn-txt small">±16.44</span></td><td class="num">90.20%<br><span class="hi-warn-txt small">±16.91</span></td><td class="num cellbest"><b>92.91%</b><br><span class="hi-warn-txt small">±8.98</span></td><td class="num">0.0001</td></tr><tr><td><b>Adagrad</b></td><td class="num cellbest"><b>95.74%</b><br><span class="hi-warn-txt small">±8.69</span></td><td class="num">91.90%<br><span class="hi-warn-txt small">±5.65</span></td><td class="num">94.55%<br><span class="muted small">±0.36</span></td><td class="num">0.01</td></tr></tbody></table></div>
+<p class="small"><b>함수별 최적 lr끼리 비교</b></p>
+<div class="table-wrap"><table class="res"><thead><tr><th>설정</th><th>정확도<br><span class="muted">마지막 3에폭</span></th><th>흔들림<br><span class="muted">2~10에폭 SD</span></th><th>마지막 에폭</th><th>최고 (에폭)</th><th>CelebA</th><th>Kaggle</th><th>F1 (안경)</th><th>시간</th></tr></thead><tbody><tr class="pick"><td><b>Adagrad (lr 0.01)</b> <span class="badge b-doing">실험 3으로</span></td><td class="num"><b>95.74%</b></td><td class="num hi-warn">8.69%p</td><td class="num">96.07%</td><td class="num">96.27% (8)</td><td class="num">98.5%</td><td class="num">90.6%</td><td class="num">96.4%</td><td class="num">3.5분</td></tr><tr class="pick"><td><b>Adam (lr 0.001)</b> <span class="badge b-doing">실험 3으로</span></td><td class="num"><b>95.70%</b></td><td class="num hi-warn">2.69%p</td><td class="num">95.86%</td><td class="num">95.86% (10)</td><td class="num">98.5%</td><td class="num">90.0%</td><td class="num">96.2%</td><td class="num">3.5분</td></tr><tr><td>AdamW (lr 0.001)</td><td class="num">95.42%</td><td class="num hi-warn">2.78%p</td><td class="num">95.24%</td><td class="num">95.72% (6)</td><td class="num">98.4%</td><td class="num">88.2%</td><td class="num">95.6%</td><td class="num">3.8분</td></tr><tr><td>SGD (lr 0.001)</td><td class="num">95.24%</td><td class="num">0.22%p</td><td class="num">95.24%</td><td class="num">95.93% (4)</td><td class="num">98.6%</td><td class="num">87.8%</td><td class="num">95.6%</td><td class="num">3.4분</td></tr><tr><td>RMSprop (lr 0.0001)</td><td class="num">92.91%</td><td class="num hi-warn">8.98%p</td><td class="num">95.58%</td><td class="num">96.00% (8)</td><td class="num">98.8%</td><td class="num">88.4%</td><td class="num">95.9%</td><td class="num">3.6분</td></tr></tbody></table></div>
+<div class="viz"><div class="viz-legend" id="c2-lg"></div><div class="viz-plot" id="c2"></div></div><p class="muted small">함수별 최적 lr의 에폭별 val 정확도. Adagrad는 정확도는 1등이지만 에폭마다 크게 흔들린다(±8.69%p).</p>
+<h3>실험 3-1 — Adagrad (lr 0.01): 입력 크기 → 증강</h3>
+<div class="table-wrap"><table class="res"><thead><tr><th>설정</th><th>정확도<br><span class="muted">마지막 3에폭</span></th><th>흔들림<br><span class="muted">2~10에폭 SD</span></th><th>마지막 에폭</th><th>최고 (에폭)</th><th>CelebA</th><th>Kaggle</th><th>F1 (안경)</th><th>시간</th></tr></thead><tbody><tr class="pick"><td><b>입력 112 · 증강 O (기준)</b> <span class="badge b-done">선택</span></td><td class="num"><b>95.74%</b></td><td class="num hi-warn">8.69%p</td><td class="num">96.07%</td><td class="num">96.27% (8)</td><td class="num">98.5%</td><td class="num">90.6%</td><td class="num">96.4%</td><td class="num">3.5분</td></tr><tr><td>입력 224 · 증강 O</td><td class="num">79.50%</td><td class="num hi-warn">18.14%p</td><td class="num">95.72%</td><td class="num">96.48% (8)</td><td class="num">98.3%</td><td class="num">90.0%</td><td class="num">96.0%</td><td class="num">8.7분</td></tr><tr><td>입력 112 · 증강 X</td><td class="num">83.25%</td><td class="num hi-warn">8.51%p</td><td class="num">83.99%</td><td class="num">96.62% (5)</td><td class="num">90.7%</td><td class="num">69.0%</td><td class="num">87.1%</td><td class="num">3.3분</td></tr></tbody></table></div>
+<div class="viz"><div class="viz-legend" id="c31-lg"></div><div class="viz-plot" id="c31"></div></div><p class="muted small">224는 마지막 에폭만 좋고 중간에 크게 떨어짐 · 증강 X는 정확도가 12%p 이상 낮다.</p>
+<h3>실험 3-2 — Adam (lr 0.001): β1 → 입력 크기 × 증강 조합</h3><p class="muted small">β1은 Adam의 모멘텀 역할(기본 0.9). 먼저 입력 112 · 증강 O에서 β1 4개를 보고, 상위 2개(0.9, 0.99)로 입력 크기 × 증강 전체 조합을 비교.</p>
+<p class="small"><b>① β1 비교</b> (입력 112 · 증강 O)</p>
+<div class="table-wrap"><table class="res"><thead><tr><th>설정</th><th>정확도<br><span class="muted">마지막 3에폭</span></th><th>흔들림<br><span class="muted">2~10에폭 SD</span></th><th>마지막 에폭</th><th>최고 (에폭)</th><th>CelebA</th><th>Kaggle</th><th>F1 (안경)</th><th>시간</th></tr></thead><tbody><tr><td>β1 0</td><td class="num">87.53%</td><td class="num hi-warn">21.15%p</td><td class="num">95.72%</td><td class="num">95.72% (10)</td><td class="num">98.5%</td><td class="num">89.5%</td><td class="num">96.0%</td><td class="num">4.0분</td></tr><tr><td>β1 0.5</td><td class="num">80.01%</td><td class="num hi-warn">17.81%p</td><td class="num">95.86%</td><td class="num">96.00% (8)</td><td class="num">98.7%</td><td class="num">89.5%</td><td class="num">96.1%</td><td class="num">4.0분</td></tr><tr><td>β1 0.9 (기본)</td><td class="num">95.70%</td><td class="num hi-warn">2.69%p</td><td class="num">95.86%</td><td class="num">95.86% (10)</td><td class="num">98.5%</td><td class="num">90.0%</td><td class="num">96.2%</td><td class="num">3.5분</td></tr><tr><td>β1 0.99</td><td class="num">95.35%</td><td class="num">0.38%p</td><td class="num">95.45%</td><td class="num">96.07% (3)</td><td class="num">98.2%</td><td class="num">89.3%</td><td class="num">95.7%</td><td class="num">3.6분</td></tr></tbody></table></div>
+<div class="viz"><div class="viz-legend" id="c32a-lg"></div><div class="viz-plot" id="c32a"></div></div><p class="muted small">β1 0 · 0.5는 중간에 크게 떨어진다 → 0.9 · 0.99만 다음 단계로.</p>
+<p class="small"><b>② β1 × 입력 크기 × 증강 (8개, 정확도 순)</b> — <span class="badge b-doing">0.5%p 이내</span> = 1등과 비슷한 후보</p>
+<div class="table-wrap"><table class="res"><thead><tr><th>설정</th><th>정확도<br><span class="muted">마지막 3에폭</span></th><th>흔들림<br><span class="muted">2~10에폭 SD</span></th><th>마지막 에폭</th><th>최고 (에폭)</th><th>CelebA</th><th>Kaggle</th><th>F1 (안경)</th><th>시간</th></tr></thead><tbody><tr><td>β1 0.99 / 입력 224 / 증강 O <span class="badge b-doing">0.5%p 이내</span></td><td class="num">95.95%</td><td class="num">0.37%p</td><td class="num">95.58%</td><td class="num">96.69% (8)</td><td class="num">98.3%</td><td class="num">89.5%</td><td class="num">95.8%</td><td class="num">8.4분</td></tr><tr><td>β1 0.9 / 입력 224 / 증강 O <span class="badge b-doing">0.5%p 이내</span></td><td class="num">95.81%</td><td class="num">0.23%p</td><td class="num">95.72%</td><td class="num">96.07% (6)</td><td class="num">98.4%</td><td class="num">89.8%</td><td class="num">96.1%</td><td class="num">8.7분</td></tr><tr><td>β1 0.9 / 입력 112 / 증강 O <span class="badge b-doing">0.5%p 이내</span></td><td class="num">95.70%</td><td class="num hi-warn">2.69%p</td><td class="num">95.86%</td><td class="num">95.86% (10)</td><td class="num">98.5%</td><td class="num">90.0%</td><td class="num">96.2%</td><td class="num">3.5분</td></tr><tr><td>β1 0.99 / 입력 224 / 증강 X <span class="badge b-doing">0.5%p 이내</span></td><td class="num">95.51%</td><td class="num">0.30%p</td><td class="num">95.51%</td><td class="num">96.20% (6)</td><td class="num">98.2%</td><td class="num">89.5%</td><td class="num">95.8%</td><td class="num">8.2분</td></tr><tr><td>β1 0.99 / 입력 112 / 증강 O</td><td class="num">95.35%</td><td class="num">0.38%p</td><td class="num">95.45%</td><td class="num">96.07% (3)</td><td class="num">98.2%</td><td class="num">89.3%</td><td class="num">95.7%</td><td class="num">3.6분</td></tr><tr><td>β1 0.9 / 입력 224 / 증강 X</td><td class="num">95.26%</td><td class="num">0.62%p</td><td class="num">94.48%</td><td class="num">96.34% (5)</td><td class="num">97.2%</td><td class="num">88.4%</td><td class="num">95.1%</td><td class="num">8.2분</td></tr><tr><td>β1 0.99 / 입력 112 / 증강 X</td><td class="num">94.25%</td><td class="num">1.34%p</td><td class="num">95.58%</td><td class="num">96.20% (3)</td><td class="num">98.4%</td><td class="num">89.3%</td><td class="num">95.9%</td><td class="num">3.6분</td></tr><tr><td>β1 0.9 / 입력 112 / 증강 X</td><td class="num">93.77%</td><td class="num">1.37%p</td><td class="num">93.10%</td><td class="num">96.41% (2)</td><td class="num">97.2%</td><td class="num">84.0%</td><td class="num">93.9%</td><td class="num">3.7분</td></tr></tbody></table></div>
+<div class="viz"><div class="viz-legend" id="c32b-lg"></div><div class="viz-plot" id="c32b"></div></div><p class="muted small">1등과 0.5%p 이내인 후보 4개. 3-2 노트북의 규칙(비슷하면 흔들림 작은 쪽)으로는 β1 0.9 / 224 / 증강 O가 선택됨 → 3-3 · 3-4에서 다시 확인.</p>
+<h3>실험 3-3 — 3-1 · 3-2에서 비슷했던 후보 5개 한 번에 비교</h3><p class="muted small">새로 학습하지 않고 시드 123 결과를 모음. 정확도는 모두 0.5%p 이내 → 흔들림으로 3개를 남김.</p>
+<div class="table-wrap"><table class="res"><thead><tr><th>설정</th><th>정확도<br><span class="muted">마지막 3에폭</span></th><th>흔들림<br><span class="muted">2~10에폭 SD</span></th><th>마지막 에폭</th><th>최고 (에폭)</th><th>CelebA</th><th>Kaggle</th><th>F1 (안경)</th><th>시간</th><th>ms/장</th><th>3-4로</th></tr></thead><tbody><tr><td>Adam β1 0.99 / 224 / 증강 O</td><td class="num">95.95%</td><td class="num">0.37%p</td><td class="num">95.58%</td><td class="num">96.69% (8)</td><td class="num">98.3%</td><td class="num">89.5%</td><td class="num">95.8%</td><td class="num">8.4분</td><td class="num">3.2</td><td>✅</td></tr><tr><td>Adam β1 0.9 / 224 / 증강 O</td><td class="num">95.81%</td><td class="num">0.23%p</td><td class="num">95.72%</td><td class="num">96.07% (6)</td><td class="num">98.4%</td><td class="num">89.8%</td><td class="num">96.1%</td><td class="num">8.7분</td><td class="num">3.4</td><td>✅</td></tr><tr><td>Adagrad / 112 / 증강 O</td><td class="num">95.74%</td><td class="num hi-warn">8.69%p</td><td class="num">96.07%</td><td class="num">96.27% (8)</td><td class="num">98.5%</td><td class="num">90.6%</td><td class="num">96.4%</td><td class="num">3.5분</td><td class="num">3.2</td><td>제외 — 흔들림 큼</td></tr><tr><td>Adam β1 0.9 / 112 / 증강 O</td><td class="num">95.70%</td><td class="num hi-warn">2.69%p</td><td class="num">95.86%</td><td class="num">95.86% (10)</td><td class="num">98.5%</td><td class="num">90.0%</td><td class="num">96.2%</td><td class="num">3.5분</td><td class="num">2.8</td><td>제외 — 5에폭에 87%로 하락</td></tr><tr><td>Adam β1 0.99 / 224 / 증강 X</td><td class="num">95.51%</td><td class="num">0.30%p</td><td class="num">95.51%</td><td class="num">96.20% (6)</td><td class="num">98.2%</td><td class="num">89.5%</td><td class="num">95.8%</td><td class="num">8.2분</td><td class="num">3.2</td><td>✅</td></tr></tbody></table></div>
+<div class="viz"><div class="viz-legend" id="c33-lg"></div><div class="viz-plot" id="c33"></div></div><p class="muted small">Adagrad(112)와 Adam β1 0.9(112)는 중간에 크게 떨어진다. 입력 224 세 후보는 95~96%에서 안정적.</p>
+<h3>실험 3-4 — 안정적인 후보 3개 × 시드 3개 (123, 7, 42)</h3><p class="muted small">시드 = 가중치 초기값 · 데이터 순서 등 ‘운’. 시드 123은 3-2 결과 재사용, 7 · 42는 새로 학습 (6회).</p>
+<div class="table-wrap"><table class="res"><thead><tr><th>설정</th><th>시드 123</th><th>시드 7</th><th>시드 42</th><th>평균 정확도</th><th>평균 흔들림</th><th>시드 간 편차</th><th>CelebA</th><th>Kaggle</th></tr></thead><tbody><tr class="pick"><td><b>Adam β1 0.99 / 224 / 증강 O</b> <span class="badge b-done">선택</span></td><td class="num cellbest">95.95%<br><span class="muted small">±0.37</span></td><td class="num">95.93%<br><span class="muted small">±0.49</span></td><td class="num">95.77%<br><span class="muted small">±0.27</span></td><td class="num"><b>95.88%</b></td><td class="num"><b>0.37%p</b></td><td class="num"><b>0.10%p</b></td><td class="num">98.6%</td><td class="num">89.7%</td></tr><tr><td>Adam β1 0.99 / 224 / 증강 X</td><td class="num">95.51%<br><span class="muted small">±0.30</span></td><td class="num cellbest">95.97%<br><span class="muted small">±0.37</span></td><td class="num">95.61%<br><span class="muted small">±0.51</span></td><td class="num">95.70%</td><td class="num">0.39%p</td><td class="num">0.24%p</td><td class="num">98.4%</td><td class="num">90.1%</td></tr><tr><td>Adam β1 0.9 / 224 / 증강 O</td><td class="num">95.81%<br><span class="muted small">±0.23</span></td><td class="num">95.05%<br><span class="muted small">±0.71</span></td><td class="num cellbest">95.97%<br><span class="muted small">±1.08</span></td><td class="num">95.61%</td><td class="num">0.67%p</td><td class="num">0.49%p</td><td class="num">98.7%</td><td class="num">89.7%</td></tr></tbody></table></div>
+<p class="muted small">칸 = 정확도(마지막 3에폭) / 흔들림. <span class="cellbest-key">강조 칸</span> = 그 시드의 1등 → 시드마다 1등이 달랐다 (0.5%p 이내 차이는 운에 좌우됨).</p>
+<div class="viz"><div class="viz-legend" id="c34-lg"></div><div class="viz-plot" id="c34"></div></div><p class="muted small">굵은 선 = 시드 3개 평균, 옅은 선 = 시드별. β1 0.99 / 224 / 증강 O가 정확도 1등(0.5%p 이내로 비슷)이면서 에폭 흔들림 · 시드 간 편차 모두 가장 작아 최종 선택 → <code>stage3_best.json</code>.</p>
+<h3>단계별 최고 정확도 변화</h3>
+<div class="viz"><div class="viz-plot" id="prog"></div></div><p class="muted small">정확도 향상은 0.5~0.7%p로 작다. 대신 흔들림이 크게 줄었다 (실험 2 Adagrad ±8.69%p → 최종 ±0.37%p). 3-4는 시드 3개 평균이라 시드 123 하나만 본 3-2보다 조금 낮지만 더 믿을 만한 값.</p>
+</section>
+<script id="viz-data" type="application/json">{"c1": [{"name": "ResNet18 파인튜닝", "val": [95.1, 95.51, 95.58, 95.93, 95.72, 95.58, 95.45, 95.24, 95.24, 95.24], "dash": false}, {"name": "CNN (처음부터)", "val": [58.39, 72.6, 89.79, 91.99, 91.72, 94.27, 94.0, 94.2, 90.2, 93.51], "dash": false}, {"name": "ResNet18 전이학습", "val": [85.58, 86.47, 86.27, 82.88, 80.68, 82.61, 86.54, 85.51, 85.99, 86.13], "dash": false}], "c2": [{"name": "Adagrad lr 0.01", "val": [57.07, 95.86, 73.5, 76.81, 79.37, 92.48, 85.23, 96.27, 94.89, 96.07], "dash": false}, {"name": "Adam lr 0.001", "val": [92.48, 94.82, 94.41, 95.79, 86.96, 95.38, 95.65, 95.65, 95.58, 95.86], "dash": false}, {"name": "AdamW lr 0.001", "val": [88.2, 95.1, 94.62, 95.45, 86.47, 95.72, 94.96, 95.31, 95.72, 95.24], "dash": false}, {"name": "SGD lr 0.001", "val": [95.1, 95.51, 95.58, 95.93, 95.72, 95.58, 95.45, 95.24, 95.24, 95.24], "dash": false}, {"name": "RMSprop lr 0.0001", "val": [93.17, 95.72, 85.92, 64.94, 88.89, 86.13, 85.02, 96.0, 87.16, 95.58], "dash": false}], "c31": [{"name": "입력 112 · 증강 O (기준)", "val": [57.07, 95.86, 73.5, 76.81, 79.37, 92.48, 85.23, 96.27, 94.89, 96.07], "dash": false}, {"name": "입력 224 · 증강 O", "val": [65.36, 95.51, 52.73, 85.02, 79.3, 66.18, 91.03, 96.48, 46.31, 95.72], "dash": false}, {"name": "입력 112 · 증강 X", "val": [45.82, 95.38, 95.65, 96.27, 96.62, 96.07, 94.27, 69.91, 95.86, 83.99], "dash": false}], "c32a": [{"name": "β1 0", "val": [45.82, 95.51, 54.18, 45.82, 59.42, 45.82, 45.82, 95.38, 71.5, 95.72], "dash": false}, {"name": "β1 0.5", "val": [45.89, 95.72, 94.41, 66.05, 61.56, 95.31, 93.79, 96.0, 48.17, 95.86], "dash": false}, {"name": "β1 0.9 (기본)", "val": [92.48, 94.82, 94.41, 95.79, 86.96, 95.38, 95.65, 95.65, 95.58, 95.86], "dash": false}, {"name": "β1 0.99", "val": [95.51, 94.69, 96.07, 95.86, 95.79, 95.51, 95.31, 95.31, 95.31, 95.45], "dash": false}], "c32b": [{"name": "β1 0.99 / 입력 224 / 증강 O", "val": [95.58, 95.72, 95.72, 96.0, 96.41, 96.07, 95.65, 96.69, 95.58, 95.58], "dash": false}, {"name": "β1 0.9 / 입력 224 / 증강 O", "val": [83.44, 95.65, 95.65, 95.79, 95.93, 96.07, 95.31, 96.07, 95.65, 95.72], "dash": false}, {"name": "β1 0.9 / 입력 112 / 증강 O", "val": [92.48, 94.82, 94.41, 95.79, 86.96, 95.38, 95.65, 95.65, 95.58, 95.86], "dash": false}, {"name": "β1 0.99 / 입력 224 / 증강 X", "val": [95.65, 95.79, 95.58, 95.17, 95.51, 96.2, 95.79, 95.24, 95.79, 95.51], "dash": false}], "c33": [{"name": "Adam β1 0.99 / 224 / 증강 O", "val": [95.58, 95.72, 95.72, 96.0, 96.41, 96.07, 95.65, 96.69, 95.58, 95.58], "dash": false}, {"name": "Adam β1 0.9 / 224 / 증강 O", "val": [83.44, 95.65, 95.65, 95.79, 95.93, 96.07, 95.31, 96.07, 95.65, 95.72], "dash": false}, {"name": "Adagrad / 112 / 증강 O", "val": [57.07, 95.86, 73.5, 76.81, 79.37, 92.48, 85.23, 96.27, 94.89, 96.07], "dash": false}, {"name": "Adam β1 0.9 / 112 / 증강 O", "val": [92.48, 94.82, 94.41, 95.79, 86.96, 95.38, 95.65, 95.65, 95.58, 95.86], "dash": false}, {"name": "Adam β1 0.99 / 224 / 증강 X", "val": [95.65, 95.79, 95.58, 95.17, 95.51, 96.2, 95.79, 95.24, 95.79, 95.51], "dash": false}], "c34": [{"name": "Adam β1 0.99 / 224 / 증강 O", "val": [95.28, 95.79, 95.52, 95.81, 96.18, 96.23, 96.0, 96.02, 95.79, 95.84], "seeds": [[95.58, 95.72, 95.72, 96.0, 96.41, 96.07, 95.65, 96.69, 95.58, 95.58], [95.45, 96.14, 94.76, 95.72, 95.93, 96.41, 96.27, 95.51, 96.34, 95.93], [94.82, 95.51, 96.07, 95.72, 96.2, 96.2, 96.07, 95.86, 95.45, 96.0]]}, {"name": "Adam β1 0.99 / 224 / 증강 X", "val": [95.45, 95.51, 95.28, 95.56, 95.26, 95.81, 95.81, 95.56, 95.7, 95.84], "seeds": [[95.65, 95.79, 95.58, 95.17, 95.51, 96.2, 95.79, 95.24, 95.79, 95.51], [95.38, 94.82, 95.45, 95.45, 95.65, 95.65, 95.93, 95.93, 96.14, 95.86], [95.31, 95.93, 94.82, 96.07, 94.62, 95.58, 95.72, 95.51, 95.17, 96.14]]}, {"name": "Adam β1 0.9 / 224 / 증강 O", "val": [91.63, 95.81, 94.32, 95.74, 96.02, 96.04, 95.74, 95.35, 95.58, 95.91], "seeds": [[83.44, 95.65, 95.65, 95.79, 95.93, 96.07, 95.31, 96.07, 95.65, 95.72], [96.07, 95.72, 94.82, 95.93, 96.14, 96.34, 96.27, 94.13, 95.1, 95.93], [95.38, 96.07, 92.48, 95.51, 96.0, 95.72, 95.65, 95.86, 96.0, 96.07]]}], "prog": [{"name": "기준선 (실험 1)\nResNet18 SGD", "v": 95.24}, {"name": "실험 2\nAdagrad lr 0.01", "v": 95.74}, {"name": "실험 3-2\nAdam β1 0.99 / 224", "v": 95.95}, {"name": "실험 3-4\n시드 3개 평균", "v": 95.88}]}</script>
+<!-- RESULTS:END -->
+
+<section id="own">
+  <h2>직접 촬영 사진 <span class="badge b-now">지금 바로 시작</span></h2>
+  <p class="muted">팀플 안내: “이진 데이터를 수집한다. 스마트폰으로 촬영하는 것 추천”</p>
+  <div class="grid2">
+    <div>
+      <h3>촬영 방법</h3>
+      <ul>
+        <li>팀원 <b>1명당</b>, 한 번 촬영할 때 <b>안경 착용 10~20장 + 미착용 10~20장</b><br><span class="muted">같은 장소·조명에서 쓴 채로 찍고, 벗고 똑같이 찍기 (안경 유무만 다르게)</span></li>
+        <li><b>각도·표정을 바꿔 가며</b>: 정면 / 좌우로 살짝(15~30°) / 위아래 살짝 / 웃는 얼굴·무표정</li>
+        <li><b>장소·조명을 바꿔 2번 이상</b> (교실, 복도, 집, 창가, 실내등 등)</li>
+        <li>선글라스도 ‘안경 착용’에 포함</li>
+      </ul>
+    </div>
+    <div>
+      <h3>잘 찍는 요령</h3>
+      <ul>
+        <li>얼굴이 화면의 <b>1/4 이상</b> 차지하게 (작거나 많이 돌아가면 얼굴 검출 실패로 빠짐)</li>
+        <li>너무 어둡거나 흔들린 사진은 빼기</li>
+        <li><b>아이폰</b>: HEIC는 지금 환경에서 읽지 못함 → <b>설정 → 카메라 → 포맷 → ‘호환성 우선’</b>(JPG) 또는 JPG로 변환</li>
+      </ul>
+    </div>
+  </div>
+  <h3>val / test 나누기</h3>
+  <ul>
+    <li><b>촬영 회차(날짜·장소)별로</b> 나눈다. 예: 1회차(교실) → <code>val</code>, 2회차(집) → <code>test</code></li>
+    <li>같은 자리에서 연달아 찍은 사진이 양쪽에 섞이면 성능이 부풀려진다</li>
+    <li>파일 이름: <code>이름_장소_번호.jpg</code></li>
+  </ul>
+<pre>04_팀플/own_raw/
+  val/glasses/      홍길동_교실_01.jpg, 김철수_교실_01.jpg ...   ← 실험 4에서 사용
+  val/no_glasses/   홍길동_교실_01.jpg ...
+  test/glasses/     홍길동_집_01.jpg ...                        ← 최종 평가에서 한 번만
+  test/no_glasses/  ...</pre>
+  <div class="tip"><b>(선택) 짧은 영상</b> · 데모는 즉석 영상 입력이므로, 같은 조건을 확인하고 싶으면 <code>test</code>에 5~10초 영상을 몇 개 넣어도 된다 (0.5초마다 한 장씩 잘라 사용). 썼다 벗는 중간 장면은 넣지 않기.</div>
+</section>
+
+<div class="grid2">
+<section id="rules">
+  <h2>모든 실험 공통 규칙</h2>
+  <ol>
+    <li>한 번에 <b>한 가지만</b> 바꾼다 (상호작용이 있는 항목은 표로 함께 비교)</li>
+    <li>에폭(10)·배치(32)·데이터 분할은 모두 같게</li>
+    <li><b>val로 고르고, test는 최종 평가에서 한 번만</b></li>
+    <li>순위 기준: <b>마지막 3 에폭 val 정확도 평균</b></li>
+    <li>1등과 <b>0.5%p 이하</b>면 ‘비슷함’ → <b>흔들림(2~10 에폭 표준편차)이 작은 쪽</b></li>
+    <li>그래도 비슷하면 <b>시드 3개(123, 7, 42)</b> 평균으로 판단</li>
+    <li>같은 설정의 결과가 있으면 재사용 (<code>results/all_experiments.csv</code>)</li>
+  </ol>
+</section>
+<section id="limits">
+  <h2>보고서에 적을 한계</h2>
+  <ul>
+    <li>선택 기준은 실험을 진행하며 정했다</li>
+    <li>같은 val로 약 40개 설정을 비교 → 최종 val 점수는 실제보다 조금 높을 수 있음 (test가 낮게 나와도 정상)</li>
+    <li>실험 1은 모든 모델을 같은 lr(0.001)로 비교했다</li>
+    <li>튜닝으로 얻은 정확도 향상은 작다 (95.2% → 95.9%). 큰 차이는 <b>안정성</b>에서 났다</li>
+    <li>Kaggle 정확도는 어떤 설정에서도 약 89~90% → 데이터 쪽 문제로 보임</li>
+    <li>val은 CelebA 비중(69%)이 커서 Kaggle 변화가 덜 반영됨 → 출처별 정확도를 따로 제시</li>
+  </ul>
+</section>
+</div>
+
+<section id="schedule">
+  <h2>일정 (제안)</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>기간</th><th>할 일</th><th>팀플 일정</th></tr></thead>
+    <tbody>
+      <tr><td>~11/22</td><td><b>직접 촬영 사진 수집</b> (1회차 → val)</td><td></td></tr>
+      <tr><td>11/23</td><td></td><td>브레인스토밍 (3줄 아이디어)</td></tr>
+      <tr><td>~11/29</td><td>2회차 촬영 (→ test) · 실험 4 · 최종 평가</td><td></td></tr>
+      <tr><td>11/30</td><td></td><td>기획서 작성 · 이론시험</td></tr>
+      <tr><td>~12/6</td><td>로컬 웹앱 데모 (영상 입력 → 결과) · 중간발표 자료</td><td></td></tr>
+      <tr><td>12/7</td><td></td><td><b>중간발표</b></td></tr>
+      <tr><td>~12/13</td><td>PPT (뒤에 팀원 소감) · 코드 주석 · GitHub + README</td><td></td></tr>
+      <tr><td>12/14</td><td></td><td><b>최종발표 · 데모</b></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="todo">
+  <h2>체크리스트</h2>
+  <p class="muted">체크 상태는 이 브라우저에만 저장된다 (팀원과 공유되지 않음).</p>
+  <div class="progress"><div id="bar"></div></div>
+  <ul class="check" id="checklist">
+    <li><input type="checkbox" data-id="exp3save"><span>3-4 노트북 5절 실행 → <code>stage3_best.json</code> 생성</span></li>
+    <li><input type="checkbox" data-id="shoot1"><span>직접 촬영 1회차 (팀원 전원, 안경 O/X 각 10~20장) → <code>own_raw/val</code></span></li>
+    <li><input type="checkbox" data-id="shoot2"><span>직접 촬영 2회차 (다른 날·장소) → <code>own_raw/test</code></span></li>
+    <li><input type="checkbox" data-id="exp4"><span>실험 4 — 데이터 비교 + 직접 촬영 평가</span></li>
+    <li><input type="checkbox" data-id="final"><span>최종 평가 — test 한 번만 + Grad-CAM</span></li>
+    <li><input type="checkbox" data-id="webapp"><span>로컬 웹앱 데모 (영상 입력 → 결과)</span></li>
+    <li><input type="checkbox" data-id="mid"><span>중간발표 자료 (12/7)</span></li>
+    <li><input type="checkbox" data-id="ppt"><span>최종 PPT + 팀원 소감 · 코드 주석</span></li>
+    <li><input type="checkbox" data-id="github"><span>GitHub 업로드 + README</span></li>
+  </ul>
+</section>
+
+<footer>안경 착용 vs 미착용 이진분류 · 컴퓨터비전응용 팀플</footer>
+</div>
+
+<script>
+(function(){
+  var KEY='glasses-plan-checks', THEME='glasses-plan-theme';
+  function read(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function write(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+
+  // 테마
+  var root=document.documentElement, saved=read(THEME);
+  if(saved) root.setAttribute('data-theme',saved);
+  document.getElementById('themeBtn').addEventListener('click',function(){
+    var dark=root.getAttribute('data-theme')==='dark' ||
+      (!root.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    var next=dark?'light':'dark'; root.setAttribute('data-theme',next); write(THEME,next);
+  });
+
+  // 체크리스트
+  var state={}; try{state=JSON.parse(read(KEY)||'{}')}catch(e){state={}}
+  var boxes=document.querySelectorAll('#checklist input');
+  function update(){
+    var n=0; boxes.forEach(function(b){ b.parentNode.classList.toggle('checked',b.checked); if(b.checked) n++; });
+    document.getElementById('bar').style.width=(boxes.length? n/boxes.length*100:0)+'%';
+  }
+  boxes.forEach(function(b){
+    b.checked=!!state[b.dataset.id];
+    b.addEventListener('change',function(){ state[b.dataset.id]=b.checked; write(KEY,JSON.stringify(state)); update(); });
+  });
+  update();
+})();
+</script>
+
+<script>
+(function(){
+  var el=document.getElementById('viz-data'); if(!el) return;
+  var D=JSON.parse(el.textContent), NS='http://www.w3.org/2000/svg';
+  var COLORS=['--s1','--s2','--s3','--s4','--s5','--s6'];
+  function col(i){return 'var('+COLORS[i%COLORS.length]+')'}
+  function mk(t,a,p){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+  function niceRange(lo,hi){var span=hi-lo,step=span>20?10:span>8?2:span>3?1:0.5;return [Math.floor(lo/step)*step,Math.ceil(hi/step)*step,step]}
+
+  function lineChart(id){
+    var series=D[id], host=document.getElementById(id), lg=document.getElementById(id+'-lg');
+    var on=series.map(function(){return true});
+    // legend
+    series.forEach(function(s,i){
+      var b=document.createElement('button'); b.type='button';
+      b.innerHTML='<span class="sw" style="background:'+col(i)+'"></span>'+s.name;
+      b.addEventListener('click',function(){ if(on.filter(Boolean).length===1&&on[i]) return; on[i]=!on[i]; b.classList.toggle('off',!on[i]); draw(); });
+      lg.appendChild(b);
+    });
+    var tip=document.createElement('div'); tip.className='viz-tip'; host.appendChild(tip);
+    function draw(){
+      var old=host.querySelector('svg'); if(old) old.remove();
+      var W=host.clientWidth||600, H=W<520?220:260, m={l:40,r:12,t:10,b:28};
+      var vals=[]; series.forEach(function(s,i){ if(!on[i]) return; vals=vals.concat(s.val); (s.seeds||[]).forEach(function(v){vals=vals.concat(v)}); });
+      var R=niceRange(Math.min.apply(null,vals),Math.max.apply(null,vals)), y0=R[0], y1=R[1];
+      var x=function(e){return m.l+(e)*(W-m.l-m.r)/9}, y=function(v){return m.t+(y1-v)*(H-m.t-m.b)/(y1-y0)};
+      var svg=mk('svg',{viewBox:'0 0 '+W+' '+H,height:H,role:'img','aria-label':'에폭별 val 정확도'});
+      host.insertBefore(svg,tip);
+      for(var v=y0;v<=y1+1e-9;v+=R[2]){ mk('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:'var(--grid)','stroke-width':1},svg); var t=mk('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg); t.textContent=(R[2]<1?v.toFixed(1):v)+'%'; }
+      for(var e=0;e<10;e++){ var t2=mk('text',{x:x(e),y:H-8,'text-anchor':'middle'},svg); t2.textContent=e+1; }
+      var tx=mk('text',{x:W-m.r,y:H-8,'text-anchor':'end'},svg); tx.textContent=''; 
+      var xl=mk('text',{x:m.l,y:H-8,'text-anchor':'start',dx:-34},svg); xl.textContent='에폭';
+      series.forEach(function(s,i){
+        if(!on[i]) return;
+        (s.seeds||[]).forEach(function(sv){ mk('path',{d:sv.map(function(v,e){return (e?'L':'M')+x(e)+','+y(v)}).join(''),fill:'none',stroke:col(i),'stroke-width':1,'stroke-opacity':.35},svg); });
+        mk('path',{d:s.val.map(function(v,e){return (e?'L':'M')+x(e)+','+y(v)}).join(''),fill:'none',stroke:col(i),'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+      });
+      var cross=mk('line',{y1:m.t,y2:H-m.b,stroke:'var(--axis)','stroke-width':1,'stroke-dasharray':'3 3',visibility:'hidden'},svg);
+      var dots=series.map(function(s,i){return mk('circle',{r:4,fill:col(i),stroke:'var(--card)','stroke-width':2,visibility:'hidden'},svg)});
+      var hit=mk('rect',{x:m.l-10,y:0,width:W-m.l-m.r+20,height:H,fill:'transparent'},svg);
+      function move(ev){
+        var rect=svg.getBoundingClientRect(), px=(ev.clientX-rect.left)*W/rect.width;
+        var e=Math.max(0,Math.min(9,Math.round((px-m.l)/((W-m.l-m.r)/9))));
+        cross.setAttribute('x1',x(e));cross.setAttribute('x2',x(e));cross.setAttribute('visibility','visible');
+        var rows=[]; series.forEach(function(s,i){ if(!on[i]){dots[i].setAttribute('visibility','hidden');return;}
+          dots[i].setAttribute('cx',x(e));dots[i].setAttribute('cy',y(s.val[e]));dots[i].setAttribute('visibility','visible');
+          rows.push([s.val[e],'<div class="r"><span><span class="sw" style="background:'+col(i)+'"></span> '+s.name+'</span><span>'+s.val[e].toFixed(2)+'%</span></div>']); });
+        rows.sort(function(a,b){return b[0]-a[0]});
+        tip.innerHTML='<div class="muted" style="margin-bottom:4px">에폭 '+(e+1)+(series[0].seeds?' · 시드 평균':'')+'</div>'+rows.map(function(r){return r[1]}).join('');
+        tip.style.display='block';
+        var left=x(e)*rect.width/W+12; if(left+tip.offsetWidth>host.clientWidth) left=x(e)*rect.width/W-tip.offsetWidth-12;
+        tip.style.left=Math.max(0,left)+'px'; tip.style.top='4px';
+      }
+      function leave(){tip.style.display='none';cross.setAttribute('visibility','hidden');dots.forEach(function(d){d.setAttribute('visibility','hidden')})}
+      hit.addEventListener('pointermove',move); hit.addEventListener('pointerdown',move); hit.addEventListener('pointerleave',leave);
+    }
+    draw(); return draw;
+  }
+
+  function progChart(id){
+    var pts=D[id], host=document.getElementById(id);
+    var tip=document.createElement('div'); tip.className='viz-tip'; host.appendChild(tip);
+    function draw(){
+      var old=host.querySelector('svg'); if(old) old.remove();
+      var W=host.clientWidth||600, H=200, m={l:44,r:20,t:24,b:46}, y0=94.5, y1=96.5;
+      var x=function(i){return m.l+(i+0.5)*(W-m.l-m.r)/pts.length}, y=function(v){return m.t+(y1-v)*(H-m.t-m.b)/(y1-y0)};
+      var svg=mk('svg',{viewBox:'0 0 '+W+' '+H,height:H,role:'img','aria-label':'단계별 최고 정확도'}); host.insertBefore(svg,tip);
+      for(var v=y0;v<=y1+1e-9;v+=0.5){ mk('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v),stroke:'var(--grid)'},svg); var t=mk('text',{x:m.l-6,y:y(v)+4,'text-anchor':'end'},svg); t.textContent=v.toFixed(1)+'%'; }
+      mk('path',{d:pts.map(function(p,i){return (i?'L':'M')+x(i)+','+y(p.v)}).join(''),fill:'none',stroke:'var(--s1)','stroke-width':2},svg);
+      pts.forEach(function(p,i){
+        var c=mk('circle',{cx:x(i),cy:y(p.v),r:5,fill:'var(--s1)',stroke:'var(--card)','stroke-width':2},svg);
+        var lab=mk('text',{x:x(i),y:y(p.v)-10,'text-anchor':'middle',style:'fill:var(--text);font-weight:600'},svg); lab.textContent=p.v.toFixed(2)+'%';
+        p.name.split('\n').forEach(function(line,j){ var t=mk('text',{x:x(i),y:H-m.b+16+j*14,'text-anchor':'middle'},svg); t.textContent=W<520&&j?'':line; });
+        var hit=mk('rect',{x:x(i)-30,y:0,width:60,height:H,fill:'transparent'},svg);
+        hit.addEventListener('pointerenter',function(){tip.innerHTML=p.name.replace('\n',' · ')+'<div class="r"><span>정확도 (마지막 3에폭)</span><span>'+p.v.toFixed(2)+'%</span></div>';tip.style.display='block';var l=x(i)*svg.getBoundingClientRect().width/W+10;if(l+tip.offsetWidth>host.clientWidth)l-=tip.offsetWidth+20;tip.style.left=l+'px';tip.style.top='0px';c.setAttribute('r',7)});
+        hit.addEventListener('pointerleave',function(){tip.style.display='none';c.setAttribute('r',5)});
+      });
+    }
+    draw(); return draw;
+  }
+
+  var draws=[];
+  Object.keys(D).forEach(function(id){ if(!document.getElementById(id)) return; draws.push(id==='prog'?progChart(id):lineChart(id)); });
+  var t; window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(function(){draws.forEach(function(f){f()})},120)});
+})();
+</script>
+</body>
+</html>

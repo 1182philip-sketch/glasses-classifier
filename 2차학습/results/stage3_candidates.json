@@ -1,0 +1,39 @@
+{
+  "base": {
+    "model": "resnet18",
+    "mode": "finetune",
+    "lr": 0.001,
+    "opt": "sgd",
+    "momentum": 0.9,
+    "beta1": 0.9,
+    "img_size": 112,
+    "augment": true,
+    "sources": "all",
+    "train_data": "data",
+    "epochs": 10,
+    "batch_size": 32,
+    "seed": 123
+  },
+  "candidates": {
+    "SGD 0.001 / 입력 224 / 증강 O": {
+      "opt": "sgd",
+      "lr": 0.001,
+      "img_size": 224,
+      "augment": true
+    },
+    "SGD 0.001 / 입력 224 / 증강 X": {
+      "opt": "sgd",
+      "lr": 0.001,
+      "img_size": 224,
+      "augment": false
+    },
+    "Adam 0.0001 / 입력 224 / 증강 O": {
+      "opt": "adam",
+      "lr": 0.0001,
+      "img_size": 224,
+      "augment": true
+    }
+  },
+  "rule_pick": "SGD 0.001 / 입력 224 / 증강 O",
+  "reason": "정확도 차이 0.5%p 이하로 비슷한 후보 3개 중 흔들림이 가장 작은 쪽 (0.08%p)"
+}

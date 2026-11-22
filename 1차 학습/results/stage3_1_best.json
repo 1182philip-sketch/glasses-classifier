@@ -1,0 +1,18 @@
+{
+  "best_name": "증강 O",
+  "config": {
+    "model": "resnet18",
+    "mode": "finetune",
+    "lr": 0.01,
+    "opt": "adagrad",
+    "img_size": 112,
+    "augment": true,
+    "sources": "all",
+    "epochs": 10,
+    "batch_size": 32,
+    "seed": 123,
+    "momentum": 0.9,
+    "beta1": 0.9
+  },
+  "note": "실험 3-1 (Adagrad) 단계별 선택: 입력 112 → 증강 O"
+}

@@ -1,0 +1,19 @@
+{
+  "best_name": "ResNet18 파인튜닝",
+  "config": {
+    "model": "resnet18",
+    "mode": "finetune",
+    "lr": 0.001,
+    "opt": "sgd",
+    "momentum": 0.9,
+    "beta1": 0.9,
+    "img_size": 112,
+    "augment": true,
+    "sources": "all",
+    "train_data": "data",
+    "epochs": 10,
+    "batch_size": 32,
+    "seed": 123
+  },
+  "note": ""
+}

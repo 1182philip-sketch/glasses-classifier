@@ -1,0 +1,10 @@
+path,source,label,pred,prob_glasses
+data/val/glasses/celeba_166972.jpg,celeba,glasses,no_glasses,0.134
+data/val/glasses/celeba_169029.jpg,celeba,glasses,no_glasses,0.0
+data/val/glasses/celeba_181826.jpg,celeba,glasses,no_glasses,0.012
+data/val/glasses/kaggle_face-1852.jpg,kaggle,glasses,no_glasses,0.0
+data/val/glasses/kaggle_face-3276.jpg,kaggle,glasses,no_glasses,0.0
+data/val/glasses/kaggle_face-358.jpg,kaggle,glasses,no_glasses,0.294
+data/val/no_glasses/celeba_172141.jpg,celeba,no_glasses,glasses,0.987
+data/val/no_glasses/celeba_176485.jpg,celeba,no_glasses,glasses,1.0
+data/val/no_glasses/celeba_177348.jpg,celeba,no_glasses,glasses,0.999

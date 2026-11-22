@@ -1,0 +1,36 @@
+{
+  "config": {
+    "model": "resnet18",
+    "mode": "finetune",
+    "lr": 0.001,
+    "opt": "adam",
+    "momentum": 0.9,
+    "beta1": 0.99,
+    "img_size": 224,
+    "augment": true,
+    "sources": "all",
+    "epochs": 10,
+    "batch_size": 32,
+    "seed": 123
+  },
+  "seeds": [
+    123,
+    7,
+    42
+  ],
+  "representative_seed": 123,
+  "test_images": 1449,
+  "test_acc_mean": 0.957,
+  "test_acc_std": 0.0035,
+  "test_acc_celeba_mean": 0.9887,
+  "test_acc_kaggle_mean": 0.8864,
+  "val_acc_mean": 0.9584,
+  "val_acc_last3_mean": 0.9588,
+  "test_acc_per_seed": {
+    "123": 0.9531,
+    "7": 0.9579,
+    "42": 0.96
+  },
+  "test_acc_representative": 0.9531,
+  "own_test_acc_mean": null
+}

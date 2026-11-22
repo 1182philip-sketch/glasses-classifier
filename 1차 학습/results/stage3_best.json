@@ -1,0 +1,19 @@
+{
+  "best_name": "Adam β1 0.99 / 224 / 증강 O",
+  "config": {
+    "model": "resnet18",
+    "mode": "finetune",
+    "lr": 0.001,
+    "opt": "adam",
+    "img_size": 224,
+    "augment": true,
+    "sources": "all",
+    "epochs": 10,
+    "batch_size": 32,
+    "seed": 123,
+    "momentum": 0.9,
+    "beta1": 0.99,
+    "train_data": "data"
+  },
+  "note": "실험 3-4 시드 반복(123, 7, 42) 결과: 시드 3개 평균: 정확도 1등(0.5%p 이내로 비슷), 에폭 흔들림·시드 간 편차 모두 가장 작음"
+}
