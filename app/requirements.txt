@@ -1,0 +1,9 @@
+# 웹앱 실행에 필요한 패키지
+torch
+torchvision
+streamlit>=1.50    # 카드 디자인 · 입력 전환 버튼 · width='stretch' 에 필요
+opencv-python<5    # 5.x 에는 얼굴 검출기(Haar)가 빠져 있음
+pillow
+pillow-heif      # 아이폰 HEIC 사진 열기
+matplotlib       # Grad-CAM 색칠
+numpy

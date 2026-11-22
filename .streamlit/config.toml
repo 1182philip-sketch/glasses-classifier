@@ -1,0 +1,19 @@
+# 웹앱 색 · 메뉴 설정 (프로젝트 폴더에서 streamlit run app/app.py 로 실행할 때 적용)
+# 라이트 / 다크 모드는 Mac 설정(또는 Streamlit 메뉴의 Settings → Theme)을 따른다
+[theme.light]
+primaryColor = "#2563EB"              # 파란 포인트: 버튼 · 선택 표시
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F5F6F8"
+textColor = "#111827"
+
+[theme.dark]
+primaryColor = "#4F8DF7"
+backgroundColor = "#0F1115"
+secondaryBackgroundColor = "#1F232B"
+textColor = "#F3F4F6"
+
+[client]
+toolbarMode = "minimal"               # 오른쪽 위 Deploy 버튼 숨기기
+
+[browser]
+gatherUsageStats = false              # 사용 통계 보내지 않기 (완전히 로컬)
