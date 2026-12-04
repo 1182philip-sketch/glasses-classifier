@@ -218,8 +218,10 @@ pip install -r app/requirements.txt      # 웹앱까지 쓸 때
 cd glasses-classifier
 streamlit run app/app.py
 ```
-- Mac 브라우저(`http://localhost:8501`)에서 **카메라로 찍기** → 카메라 사용 허용 → 사진 찍기
+- 최종 모델 파일(`resnet18-finetune-lr0.001-sgd-224-aug0-all-e10-b32-s43805.pth`)이 `2차학습/models/` 또는 `app/` 에 있어야 합니다 ([6장](#6-데이터--모델-받기))
+- Mac 브라우저(`http://localhost:8501`)에서 **카메라로 찍기** → 카메라 사용 허용 → `Take Photo`
 - 아이폰: Mac 과 같은 Wi-Fi 에서 터미널에 나오는 `Network URL` 로 접속 → **사진 올리기 → 사진 찍기** (HEIC 사진도 됨)
+  - `Network URL` 은 http 라서 브라우저가 카메라를 막습니다. 그래서 아이폰에서는 '카메라로 찍기' 대신 '사진 올리기' 를 씁니다
 - 결과: 판정, 안경 착용 / 미착용 확률, 모델에 넣은 얼굴, Grad-CAM
-- 라이트 · 다크 모드 모두 지원, `data` 폴더가 있으면 예시 사진으로도 해 볼 수 있습니다
+- 라이트 · 다크 모드 모두 지원, Kaggle 원본(`data/raw/glasses-or-no-glasses`)이 있으면 예시 사진 4장으로도 해 볼 수 있습니다
 - 자세한 내용: [`app/README.md`](app/README.md)

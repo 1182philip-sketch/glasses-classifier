@@ -13,13 +13,18 @@
    `2차학습/models/` 또는 `app/` 폴더에 둔다. (용량 때문에 GitHub 에는 올리지 않음)
 
 ## 실행
+프로젝트 폴더(`glasses-classifier`)에서 실행해야 `.streamlit/config.toml` 의 색 설정이 적용된다.
 ```bash
+cd glasses-classifier
 streamlit run app/app.py
 ```
 - Mac 브라우저: 터미널에 나오는 `Local URL` (http://localhost:8501)
-  → `📷 카메라로 찍기` 에서 카메라 사용을 허용하고 버튼을 누르면 바로 판단한다
+  → `카메라로 찍기` 에서 카메라 사용을 허용하고 `Take Photo` 를 누르면 바로 판단한다
+  → `사진 올리기` 로 사진 파일을 올려도 된다
 - **아이폰**: Mac 과 같은 Wi-Fi 에서 `Network URL` (http://192.168.x.x:8501) 을 Safari 로 열고,
   사진 올리기 → `사진 찍기` 로 그 자리에서 찍어 올린다.
+  (`Network URL` 은 http 라서 브라우저가 카메라를 막기 때문에, 아이폰에서는 '카메라로 찍기' 가 안 된다)
+- **예시 사진**: Kaggle 원본(`data/raw/glasses-or-no-glasses`)이 있으면 아래쪽에 예시 4장이 나오고 `판별하기` 로 바로 해 볼 수 있다 (GitHub 에서만 받았으면 안 보임)
 
 ## 파일
 | 파일 | 내용 |
