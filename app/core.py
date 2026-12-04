@@ -1,7 +1,7 @@
 """
 안경 착용 분류 웹앱의 핵심 기능.
 
-- 최종 모델 불러오기 (2차학습: ResNet18 파인튜닝 · SGD lr 0.001 · 입력 224 · 증강 X · 시드 123)
+- 최종 모델 불러오기 (2차학습: ResNet18 파인튜닝 · SGD lr 0.001 · 입력 224 · 증강 X · 랜덤 시드 43805)
 - 사진에서 얼굴 찾아 자르기 (학습 데이터처럼 얼굴이 화면을 가득 채우게)
 - 예측 (안경 착용 확률)
 - Grad-CAM (모델이 어디를 보고 판단했는지 빨간색으로 표시)
@@ -35,7 +35,7 @@ IMAGENET_STD = (0.229, 0.224, 0.225)
 
 APP_DIR = Path(__file__).resolve().parent
 ROOT = APP_DIR.parent                          # 프로젝트 폴더 (glasses-classifier)
-MODEL_FILE = 'resnet18-finetune-lr0.001-sgd-224-aug0-all-e10-b32-s123.pth'
+MODEL_FILE = 'resnet18-finetune-lr0.001-sgd-224-aug0-all-e10-b32-s43805.pth'   # 07 에서 랜덤 시드로 학습한 최종 모델
 HAAR_FILE = APP_DIR / 'haarcascade_frontalface_default.xml'   # OpenCV 얼굴 검출기 (인터넷 없이 쓰려고 함께 둠)
 
 

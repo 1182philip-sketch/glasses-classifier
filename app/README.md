@@ -9,7 +9,7 @@
    pip install -r app/requirements.txt
    ```
    - `opencv-python` 은 **5 미만(4.x)** 이어야 한다. 5.x 에는 얼굴 검출기가 빠져 있다.
-2. 최종 모델 파일 `resnet18-finetune-lr0.001-sgd-224-aug0-all-e10-b32-s123.pth` 를
+2. 최종 모델 파일 `resnet18-finetune-lr0.001-sgd-224-aug0-all-e10-b32-s43805.pth` 를
    `2차학습/models/` 또는 `app/` 폴더에 둔다. (용량 때문에 GitHub 에는 올리지 않음)
 
 ## 실행

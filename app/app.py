@@ -123,7 +123,7 @@ st.markdown("""
 <div class="hero-title">사진 한 장으로 안경 착용을 판별해요</div>
 <div class="hero-sub">카메라로 찍거나 사진을 올리면 얼굴을 찾아 판별하고, 모델이 얼굴의 어디를 보고 판단했는지도 보여 드려요.</div>
 <div class="chips">
-  <span class="chip">테스트 정확도 <b>99.12%</b></span>
+  <span class="chip">테스트 정확도 <b>99.17%</b></span>
   <span class="chip">ResNet18 파인튜닝</span>
   <span class="chip">인터넷 없이 내 컴퓨터에서 실행</span>
 </div>

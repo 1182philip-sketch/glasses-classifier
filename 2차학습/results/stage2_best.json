@@ -15,5 +15,5 @@
     "batch_size": 32,
     "seed": 123
   },
-  "note": "최적화 함수별 최적 lr: {'SGD': 0.001, 'Adam': 0.0001, 'AdamW': 0.0001, 'RMSprop': 0.0001, 'Adagrad': 0.0001} / 순위 기준: val_acc_last3"
+  "note": "최적화 함수별 최적 lr: {'SGD': 0.001, 'Adam': 0.0001, 'AdamW': 0.0001, 'Adagrad': 0.0001} / 순위 기준: val_acc_last3"
 }

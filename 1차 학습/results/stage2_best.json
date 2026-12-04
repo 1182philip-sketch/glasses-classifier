@@ -5,13 +5,15 @@
     "mode": "finetune",
     "lr": 0.01,
     "opt": "adagrad",
-    "momentum": 0.9,
     "img_size": 112,
     "augment": true,
     "sources": "all",
     "epochs": 10,
     "batch_size": 32,
-    "seed": 123
+    "seed": 123,
+    "momentum": 0.9,
+    "beta1": 0.9,
+    "train_data": "data"
   },
-  "note": "최적화 함수별 최적 lr: {'SGD': 0.001, 'Adam': 0.001, 'AdamW': 0.001, 'RMSprop': 0.0001, 'Adagrad': 0.01} / 순위 기준: val_acc_last3"
+  "note": "최적화 함수별 최적 lr: {'SGD': 0.001, 'Adam': 0.001, 'AdamW': 0.001, 'Adagrad': 0.01} / 순위 기준: val_acc_last3"
 }

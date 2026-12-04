@@ -1,0 +1,12 @@
+{
+  "seed": 43805,
+  "config_name": "SGD 0.001 / 224 / 증강 X",
+  "model_file": "resnet18-finetune-lr0.001-sgd-224-aug0-all-e10-b32-s43805.pth",
+  "val": {
+    "last3_acc": 99.3324,
+    "last_epoch_acc": 99.3785,
+    "stability": 0.0604,
+    "celeba_acc": 99.4,
+    "kaggle_acc": 99.3304
+  }
+}
